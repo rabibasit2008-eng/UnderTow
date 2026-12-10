@@ -1,0 +1,13 @@
+{
+  "name": "flood_intensity",
+  "description": "UDP floods of increasing rate (5 s each) against the 5000 packets/s rule.",
+  "duration": 300,
+  "seed": 5,
+  "network": {"rate_mbit": 100, "delay_ms": 1},
+  "attacks": [
+    {"at": 30,  "type": "flood", "pps": 1000,  "seconds": 5},
+    {"at": 90,  "type": "flood", "pps": 3000,  "seconds": 5},
+    {"at": 150, "type": "flood", "pps": 6000,  "seconds": 5},
+    {"at": 210, "type": "flood", "pps": 12000, "seconds": 5}
+  ]
+}

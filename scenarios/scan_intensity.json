@@ -1,0 +1,14 @@
+{
+  "name": "scan_intensity",
+  "description": "The same scan at increasing speeds: where does detection start?",
+  "duration": 420,
+  "seed": 4,
+  "network": {"rate_mbit": 100, "delay_ms": 1},
+  "attacks": [
+    {"at": 30,  "type": "port_scan", "ports": "1-40",   "rate": 2},
+    {"at": 100, "type": "port_scan", "ports": "1-100",  "rate": 10},
+    {"at": 170, "type": "port_scan", "ports": "1-200",  "rate": 50},
+    {"at": 240, "type": "port_scan", "ports": "1-500",  "rate": 200},
+    {"at": 310, "type": "port_scan", "ports": "1-1000", "rate": 1000}
+  ]
+}

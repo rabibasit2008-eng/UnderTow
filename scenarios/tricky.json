@@ -1,0 +1,12 @@
+{
+  "name": "tricky",
+  "description": "Hard cases: frequent large legitimate downloads, a slow scan, and a brute force whose TCP connections succeed.",
+  "duration": 360,
+  "seed": 6,
+  "network": {"rate_mbit": 100, "delay_ms": 1},
+  "clients": {"count": 3, "mean_gap": 3.0, "bulk_prob": 0.15, "bulk_mb": 60},
+  "attacks": [
+    {"at": 60,  "type": "port_scan", "ports": "1-90", "rate": 1.5, "label_type": "slow_scan"},
+    {"at": 200, "type": "brute_force", "count": 60, "gap": 0.5}
+  ]
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Undertow</title>
+  <meta name="description" content="Network traffic analyzer with explainable alerts">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ffd2bd'/><stop offset='1' stop-color='%23dcd2ff'/></linearGradient></defs><rect width='32' height='32' rx='10' fill='url(%23g)'/><path d='M5 19c4 0 4-6 8-6s4 6 8 6 4-6 6-6' fill='none' stroke='%23e4572e' stroke-width='2.6' stroke-linecap='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..500,0..100,0..1&family=Instrument+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <div class="atmos" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="bar">
+    <div class="mast">
+      <a class="wordmark" href="#/">Undertow<b>.</b></a>
+      <nav class="nav" aria-label="Main">
+        <span class="nav-ind" aria-hidden="true"></span>
+        <a href="#/" data-nav="home">Home</a>
+        <a href="#/capture" data-nav="capture">Capture</a>
+        <a href="#/runs" data-nav="runs">Archive</a>
+        <a href="#/tuning" data-nav="tuning">Tuning</a>
+      </nav>
+      <div class="bar-right">
+        <a class="pulse" id="pulse" href="#/capture" title="Open the Capture page"><i></i><span>Connecting</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

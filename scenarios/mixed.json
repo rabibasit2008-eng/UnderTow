@@ -1,0 +1,16 @@
+{
+  "name": "mixed",
+  "description": "One of each attack, spaced 60 s apart, over normal background traffic.",
+  "duration": 480,
+  "seed": 3,
+  "network": {"rate_mbit": 100, "delay_ms": 1},
+  "clients": {"count": 3, "mean_gap": 3.0, "bulk_prob": 0.02, "bulk_mb": 30},
+  "attacks": [
+    {"at": 40,  "type": "port_scan", "ports": "1-1000", "rate": 200},
+    {"at": 100, "type": "failed_connections", "port": 23, "count": 20, "gap": 0.5},
+    {"at": 160, "type": "flood", "pps": 8000, "seconds": 6, "size": 512},
+    {"at": 220, "type": "brute_force", "count": 40, "gap": 0.25},
+    {"at": 280, "type": "failed_connections", "port": 3389, "count": 12, "gap": 1.0, "timeout": 2.0},
+    {"at": 340, "type": "port_scan", "ports": "1-60", "rate": 1, "label_type": "slow_scan"}
+  ]
+}

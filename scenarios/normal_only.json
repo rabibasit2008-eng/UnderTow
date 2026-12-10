@@ -1,0 +1,9 @@
+{
+  "name": "normal_only",
+  "description": "Only benign traffic: every alert here is a false positive.",
+  "duration": 300,
+  "seed": 2,
+  "network": {"rate_mbit": 100, "delay_ms": 1},
+  "clients": {"count": 3, "mean_gap": 2.5, "bulk_prob": 0.03, "bulk_mb": 30},
+  "attacks": []
+}

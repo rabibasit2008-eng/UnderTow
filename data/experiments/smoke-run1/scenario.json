@@ -1,0 +1,26 @@
+{
+  "name": "smoke",
+  "description": "90-second check that the lab works: one fast scan and a few refused connections.",
+  "duration": 90,
+  "seed": 1,
+  "network": {
+    "rate_mbit": 100,
+    "delay_ms": 1
+  },
+  "attacks": [
+    {
+      "at": 20,
+      "type": "port_scan",
+      "ports": "1-200",
+      "rate": 200
+    },
+    {
+      "at": 60,
+      "type": "failed_connections",
+      "port": 23,
+      "count": 15,
+      "gap": 0.4
+    }
+  ],
+  "clients": {}
+}

@@ -1,0 +1,3 @@
+{"id": "scan-1", "type": "port_scan", "attacker": "10.0.0.66", "target": "10.0.0.2", "start": 1700000060.0, "end": 1700000060.995}
+{"id": "failed-1", "type": "failed_connections", "attacker": "10.0.0.66", "target": "10.0.0.2", "start": 1700000150.0, "end": 1700000159.8}
+{"id": "flood-1", "type": "flood", "attacker": "10.0.0.66", "target": "10.0.0.2", "start": 1700000240.0, "end": 1700000243.9998333}
