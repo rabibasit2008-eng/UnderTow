@@ -556,3 +556,14 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad) 120px; }
 /* No italics or bold anywhere: emphasis comes from colour and the highlighter, not from type style */
 em, i, b, strong, cite, dfn, var, address { font-style: normal; font-weight: 400; }
 h1, h2, h3, h4, h5, h6, th, dt, legend, label, button, .pill { font-weight: 400; }
+
+/* Two hosts page */
+.pair-title { font-family: var(--mono); font-size: clamp(24px, 3.4vw, 46px); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.pair-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; gap: 14px; align-items: end; margin-top: 30px; }
+.pair-picker .swap { width: 44px; height: 44px; padding: 0; justify-content: center; font-size: 18px; }
+@media (max-width: 720px) {
+  .pair-picker { grid-template-columns: minmax(0, 1fr); }
+  .pair-picker .swap { justify-self: center; transform: rotate(90deg); }
+  .pair-picker .pill.hot { justify-content: center; }
+}
+.no-anim *, .no-anim *::before, .no-anim *::after { animation: none !important; }   /* live refresh: no replays */

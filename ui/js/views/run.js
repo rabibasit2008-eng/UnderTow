@@ -188,17 +188,20 @@ export async function renderRun(el, [runId], ctx) {
         <div style="margin-top:24px">${bars(states)}</div></div>
       <div class="glass card" style="grid-column:1/-1"><div class="card-label"><span>Top talkers</span><span>by total bytes</span></div>
         <div class="wrap-table" style="margin-top:16px"><table class="ledger">
-          <thead><tr><th>Host</th><th class="r">Sent</th><th class="r">Received</th><th style="width:40%">Share</th></tr></thead>
+          <thead><tr><th>Host</th><th class="r">Sent</th><th class="r">Received</th><th style="width:36%">Share</th><th></th></tr></thead>
           <tbody>${(() => {
             const max = Math.max(...ov.top_talkers.map((t) => t.bytes_sent + t.bytes_received), 1);
             return ov.top_talkers.map((t) => `<tr class="link" data-host="${esc(t.host)}">
               <td class="mono">${esc(t.host)}</td><td class="r mono">${esc(bytes(t.bytes_sent))}</td>
               <td class="r mono">${esc(bytes(t.bytes_received))}</td>
               <td><div class="bar-row" style="grid-template-columns:1fr"><span class="track">
-                <span class="fill" style="width:${(((t.bytes_sent + t.bytes_received) / max) * 100).toFixed(1)}%"></span></span></div></td></tr>`).join("");
+                <span class="fill" style="width:${(((t.bytes_sent + t.bytes_received) / max) * 100).toFixed(1)}%"></span></span></div></td>
+              <td class="r"><a class="pill small pair-link" href="#/run/${esc(runId)}/pair/${encodeURIComponent(t.host)}">Who it talked to →</a></td></tr>`).join("");
           })()}</tbody></table></div>
-        <p class="hint" style="margin:14px 0 0">Click a host to only show its flows below.</p></div>`;
-    el.querySelectorAll("#composition tr.link").forEach((tr) => tr.addEventListener("click", () => {
+        <p class="hint" style="margin:14px 0 0">Click a host to only show its flows below, or “Who it talked to” to look at one pair of hosts.
+          <a href="#/run/${esc(runId)}/pair">Pick any two hosts →</a></p></div>`;
+    el.querySelectorAll("#composition tr.link").forEach((tr) => tr.addEventListener("click", (e) => {
+      if (e.target.closest(".pair-link")) return;
       el.querySelector("#f-host").value = tr.dataset.host;
       state.flows.host = tr.dataset.host;
       state.flows.offset = 0;

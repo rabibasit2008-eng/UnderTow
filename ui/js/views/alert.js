@@ -110,7 +110,11 @@ export async function renderAlert(el, [runId, alertId]) {
 
     <div style="display:flex;justify-content:space-between;gap:12px;margin-top:64px;flex-wrap:wrap">
       <a class="pill" href="#/run/${esc(runId)}">← Back to ${esc(runTitle(run.name))}</a>
+      <span style="display:flex;gap:10px;flex-wrap:wrap">
+      ${a.src && a.dst ? `<a class="pill" href="#/run/${esc(runId)}/pair/${encodeURIComponent(a.src)}/${encodeURIComponent(a.dst)}">Everything between ${esc(a.src)} and ${esc(a.dst)} <span class="arrow">→</span></a>`
+        : a.src ? `<a class="pill" href="#/run/${esc(runId)}/pair/${encodeURIComponent(a.src)}">Pick who ${esc(a.src)} talked to <span class="arrow">→</span></a>` : ""}
       ${a.src ? `<button class="pill" id="host-flows">Flows of ${esc(a.src)} <span class="arrow">→</span></button>` : ""}
+      </span>
     </div>`;
 
   el.querySelector("#host-flows")?.addEventListener("click", () => {

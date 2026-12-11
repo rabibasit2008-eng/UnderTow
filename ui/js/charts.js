@@ -13,7 +13,8 @@ function niceMax(v) {
 /**
  * Area chart.
  * opts: points [{x, y}], color, height, yFormat(v), xFormat(x), tip(point) -> html,
- *       bands [{x0, x1, label}], markers [{x, color, title}], onMarker(marker)
+ *       bands [{x0, x1, label}], markers [{x, color, title}], onMarker(marker),
+ *       series2 {points [{x, y}], color}: an optional second line drawn on the same axes
  */
 export function areaChart(el, opts) {
   const id = `g${++uid}`;
@@ -43,7 +44,8 @@ export function areaChart(el, opts) {
     let x1 = Math.max(...xs);
     if (opts.xDomain) [x0, x1] = opts.xDomain;
     if (x1 === x0) x1 = x0 + 1;
-    const yMax = niceMax(Math.max(...pts.map((p) => p.y), opts.yMin || 0));
+    const pts2 = opts.series2?.points || [];
+    const yMax = niceMax(Math.max(...pts.map((p) => p.y), ...pts2.map((p) => p.y), opts.yMin || 0));
     const sx = (x) => pad.l + ((x - x0) / (x1 - x0)) * (W - pad.l - pad.r);
     const sy = (y) => pad.t + (1 - y / yMax) * (H - pad.t - pad.b);
     geom = { sx, sy, x0, x1, W, H };
@@ -72,6 +74,9 @@ export function areaChart(el, opts) {
     const line = pts.map((p, i) => `${i ? "L" : "M"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join("");
     const area = `${line}L${sx(pts[pts.length - 1].x).toFixed(1)},${sy(0)}L${sx(pts[0].x).toFixed(1)},${sy(0)}Z`;
     const color = opts.color || "var(--bone)";
+    const color2 = opts.series2?.color || "var(--tide)";
+    const line2 = pts2.length ? pts2.map((p, i) => `${i ? "L" : "M"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join("") : "";
+    const area2 = line2 ? `${line2}L${sx(pts2[pts2.length - 1].x).toFixed(1)},${sy(0)}L${sx(pts2[0].x).toFixed(1)},${sy(0)}Z` : "";
 
     const markers = (opts.markers || [])
       .filter((m) => m.x >= x0 && m.x <= x1)
@@ -85,10 +90,15 @@ export function areaChart(el, opts) {
       <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1">
         <stop offset="0" stop-color="${color}" stop-opacity=".32"/>
         <stop offset="1" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient><linearGradient id="${id}b" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="${color2}" stop-opacity=".26"/>
+        <stop offset="1" stop-color="${color2}" stop-opacity="0"/>
       </linearGradient></defs>
       ${grid}${bands}
+      ${line2 ? `<path class="area" d="${area2}" fill="url(#${id}b)"/>` : ""}
       <path class="area" d="${area}" fill="url(#${id})"/>
       <path class="line" d="${line}" stroke="${color}"/>
+      ${line2 ? `<path class="line" d="${line2}" stroke="${color2}" stroke-dasharray="5 4"/>` : ""}
       ${markers}
       <line class="cross" y1="${pad.t}" y2="${H - pad.b}" x1="-10" x2="-10"/>
       <circle class="dot" r="3.5" cx="-10" cy="-10" fill="${color}"/>

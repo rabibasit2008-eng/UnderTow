@@ -263,6 +263,7 @@ export async function renderLive(el, _params, ctx) {
           <div style="font:400 30px/1.1 var(--serif);letter-spacing:-.015em;margin-top:10px" id="elapsed">0 s</div></div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a class="pill" id="open-run" href="#/runs">Watch the full results build up <span class="arrow">→</span></a>
+          <a class="pill" id="open-pair" href="#/runs">Watch two hosts <span class="arrow">→</span></a>
           <button class="pill solid" id="stop">Stop capture</button></div>
       </div>
       <section class="section">
@@ -299,7 +300,10 @@ export async function renderLive(el, _params, ctx) {
     const series = r.series || [];
     body.querySelector("#src-line").textContent = `Session ${st.session} · ${prettySource(st.source)}${st.duration ? ` · stops after ${duration(st.duration)}` : ""}`;
     body.querySelector("#elapsed").textContent = `${duration(st.elapsed)} ${st.state === "stopping" ? "· stopping" : "elapsed"}`;
-    if (st.run_id) body.querySelector("#open-run").href = `#/run/${st.run_id}`;
+    if (st.run_id) {
+      body.querySelector("#open-run").href = `#/run/${st.run_id}`;
+      body.querySelector("#open-pair").href = `#/run/${st.run_id}/pair`;
+    }
     const pk = series.map((b) => b.packets);
     const by = series.map((b) => b.bytes);
     const nf = series.map((b) => b.new_flows);

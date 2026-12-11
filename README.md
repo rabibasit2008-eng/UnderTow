@@ -111,6 +111,7 @@ Four pages in the top bar, plus detail pages for a run, an alert and a flow.
 | **Archive** (`#/runs`) | Every run: source, time, length, packets, alerts, and whether it has labels |
 | **Run** (`#/run/<id>`) | 01 Pulse: traffic chart with labelled attack bands and alert markers. 02 Alerts. 03 What's in it: protocols, flow outcomes, top talkers. 04 Flows: filtering and paging. 05 How we did: rules vs. statistical detection rate, false alarms and delay |
 | **Alert** (`#/run/<id>/alert/<n>`) | Why it fired: the measured value against the limit, the numbered reasons, rule details, anomalous features, evidence packets and a pcap download |
+| **Two hosts** (`#/run/<id>/pair/<a>/<b>`) | Everything between two machines, like Wireshark's Conversations: a plain-language summary, traffic each way per second (A → B and B → A on one chart, with alert dots), protocols, ports, whether connections got through, the alerts about them, and every connection between them. Pick the hosts on the page, or open it from Top talkers, a flow, an alert, or the Capture page while a capture runs (it refreshes every 3 s while the run is live) |
 | **Flow** (`#/run/<id>/flow/<n>`) | Handshake, how the protocol was classified, the direction of the bytes, and every packet |
 | **Tuning** (`#/tuning`) | Every detector threshold with a plain explanation. Changed values are kept in the browser and used by the next capture or analysis; each run records the settings it used. A **sweep** replays a labelled capture under one or two settings (up to 60 combinations) and shows detection rate and false alarms as a chart or heatmap; "Use" adopts a combination. When several combinations score the same, the one closest to the current settings is suggested. Sweeps are saved in `results/sweeps/` |
 
@@ -139,6 +140,8 @@ one a short id. Every response is JSON, and errors come back as `{"error": "..."
 | `GET /api/runs/<run>/timeseries?since=&limit=` | Per-second packets, bytes, new flows and per-protocol counts |
 | `GET /api/runs/<run>/flows?host=&app=&state=&since=&order=&limit=&offset=` | `{total, flows}`, with `order` one of `last_ts`, `bytes`, `packets` or `first_ts` |
 | `GET /api/runs/<run>/flows/<id>?packets=` | One flow and its packets |
+| `GET /api/runs/<run>/peers?host=&limit=` | Hosts that exchanged traffic with `host`, busiest first, with conversations, bytes and packets |
+| `GET /api/runs/<run>/pair?a=&b=&flows=` | Traffic between two hosts: totals each way, who started the connections, outcomes, protocols, ports, a per-second series for each direction, related alerts and the connections themselves |
 | `GET /api/runs/<run>/alerts?rule=&family=&since=&limit=` | Alerts, with `family` either `rule` or `stat` |
 | `GET /api/runs/<run>/alerts/<id>` | Summary, reasons, details and evidence packets |
 | `GET /api/runs/<run>/alerts/<id>/pcap` | The evidence as a pcap download, for Wireshark |

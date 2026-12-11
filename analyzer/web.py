@@ -16,6 +16,8 @@ JSON except the evidence pcap download and the event stream.
   GET  /api/runs/<run>/timeseries            per-second packets/bytes/new flows   ?since=&limit=
   GET  /api/runs/<run>/flows                 ?host=&app=&state=&since=&order=&limit=&offset=
   GET  /api/runs/<run>/flows/<id>            one flow and its packets             ?packets=
+  GET  /api/runs/<run>/peers                 hosts that talked with one host, busiest first   ?host=&limit=
+  GET  /api/runs/<run>/pair                  traffic between two hosts, each direction   ?a=&b=&flows=
   GET  /api/runs/<run>/alerts                ?rule=&family=&since=&limit=
   GET  /api/runs/<run>/alerts/<id>           explanation and evidence packets
   GET  /api/runs/<run>/alerts/<id>/pcap      evidence as a pcap file (Wireshark)
@@ -381,6 +383,28 @@ def create_app(project_dir: str = PROJECT_DIR, run_roots: list[str] | None = Non
             raise NotFound(f"no flow #{flow_id} in run {run_id}")
         row["packets"] = queries.flow_packets(conn, flow_id, limit=arg_int("packets", 500, 1, LIMITS["packets"]))
         return row
+
+    def arg_host(name: str) -> str:
+        raw = (request.args.get(name) or "").strip()
+        if not raw:
+            raise _BadRequest(f"'{name}' is required: an IP address from this run")
+        if len(raw) > 64 or any(c.isspace() for c in raw):
+            raise _BadRequest(f"'{name}' is not a valid host")
+        return raw
+
+    @app.get("/api/runs/<run_id>/peers")
+    def peers(run_id):
+        _, conn = open_run(run_id)
+        host = arg_host("host")
+        return {"host": host, "peers": queries.peers(conn, host, limit=arg_int("limit", 50, 1, 500))}
+
+    @app.get("/api/runs/<run_id>/pair")
+    def pair(run_id):
+        _, conn = open_run(run_id)
+        a, b = arg_host("a"), arg_host("b")
+        if a == b:
+            raise _BadRequest("'a' and 'b' must be two different hosts")
+        return queries.pair(conn, a, b, flow_limit=arg_int("flows", 500, 1, LIMITS["flows"]))
 
     @app.get("/api/runs/<run_id>/alerts")
     def alerts(run_id):

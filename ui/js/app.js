@@ -5,6 +5,7 @@
 //   #/run/<id>                 run dossier
 //   #/run/<id>/alert/<n>       alert explanation
 //   #/run/<id>/flow/<n>        flow detail
+//   #/run/<id>/pair/<a>/<b>    everything between two hosts (a or b may be left out to pick them)
 //   #/tuning                   thresholds and sweeps
 import { esc, compact } from "./format.js";
 import { connectLive, onLive, live, isRunning } from "./live.js";
@@ -14,6 +15,7 @@ import { renderRuns } from "./views/runs.js";
 import { renderRun } from "./views/run.js";
 import { renderAlert } from "./views/alert.js";
 import { renderFlow } from "./views/flow.js";
+import { renderPair } from "./views/pair.js";
 import { renderTuning } from "./views/tuning.js";
 
 const view = document.getElementById("view");
@@ -27,6 +29,7 @@ const routes = [
   [/^\/tuning\/?$/, "tuning", () => renderTuning],
   [/^\/run\/([\w-]+)\/alert\/(\d+)\/?$/, "runs", () => renderAlert],
   [/^\/run\/([\w-]+)\/flow\/(\d+)\/?$/, "runs", () => renderFlow],
+  [/^\/run\/([\w-]+)\/pair(?:\/([^/]+))?(?:\/([^/]+))?\/?$/, "runs", () => renderPair],
   [/^\/run\/([\w-]+)\/?$/, "runs", () => renderRun],
 ];
 

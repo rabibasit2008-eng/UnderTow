@@ -167,3 +167,65 @@ def export_evidence_pcap(conn, alert_id: int, out_path: str) -> int:
             pkt.wirelen = r["length"]
             writer.write(pkt)
     return len(rows)
+
+
+# ---------------------------------------------------------------------------- two hosts
+_PAIR_FLOWS = "((client_ip = ? AND server_ip = ?) OR (client_ip = ? AND server_ip = ?))"
+
+
+def peers(conn, host: str, limit: int = 50) -> list[dict]:
+    """Hosts that exchanged traffic with `host`, busiest first."""
+    return _rows(conn.execute(
+        "SELECT peer, COUNT(*) AS flows, SUM(bytes) AS bytes, SUM(packets) AS packets FROM ("
+        " SELECT server_ip AS peer, bytes_c2s + bytes_s2c AS bytes, pkts_c2s + pkts_s2c AS packets"
+        "   FROM flows WHERE client_ip = ?"
+        " UNION ALL SELECT client_ip, bytes_c2s + bytes_s2c, pkts_c2s + pkts_s2c FROM flows WHERE server_ip = ?)"
+        " WHERE peer IS NOT NULL AND peer != ? GROUP BY peer ORDER BY bytes DESC, peer LIMIT ?",
+        (host, host, host, limit)))
+
+
+def pair(conn, a: str, b: str, flow_limit: int = 500, series_limit: int = 86400) -> dict:
+    """Everything that passed between hosts `a` and `b`, split by direction (a->b and b->a)."""
+    args = (a, b, b, a)
+    # Direction totals come from the flow table, which is complete even when packets are not stored.
+    tot = dict(conn.execute(
+        "SELECT COUNT(*) AS flows, MIN(first_ts) AS first_ts, MAX(last_ts) AS last_ts,"
+        " COALESCE(SUM(CASE WHEN client_ip = ? THEN bytes_c2s ELSE bytes_s2c END), 0) AS bytes_ab,"
+        " COALESCE(SUM(CASE WHEN client_ip = ? THEN bytes_s2c ELSE bytes_c2s END), 0) AS bytes_ba,"
+        " COALESCE(SUM(CASE WHEN client_ip = ? THEN pkts_c2s ELSE pkts_s2c END), 0) AS packets_ab,"
+        " COALESCE(SUM(CASE WHEN client_ip = ? THEN pkts_s2c ELSE pkts_c2s END), 0) AS packets_ba,"
+        " COALESCE(SUM(client_ip = ?), 0) AS started_by_a, COALESCE(SUM(client_ip = ?), 0) AS started_by_b"
+        f" FROM flows WHERE {_PAIR_FLOWS}", (a, a, a, a, a, b) + args).fetchone())
+    states = {r["state"]: r["n"] for r in conn.execute(
+        f"SELECT state, COUNT(*) AS n FROM flows WHERE {_PAIR_FLOWS} GROUP BY state ORDER BY n DESC", args)}
+    protocols = _rows(conn.execute(
+        "SELECT COALESCE(app_proto, proto) AS app_proto, COUNT(*) AS flows, SUM(bytes_c2s + bytes_s2c) AS bytes"
+        f" FROM flows WHERE {_PAIR_FLOWS} GROUP BY 1 ORDER BY bytes DESC, flows DESC", args))
+    ports = _rows(conn.execute(
+        "SELECT server_ip AS host, server_port AS port, proto, COUNT(*) AS flows,"
+        " SUM(bytes_c2s + bytes_s2c) AS bytes, SUM(state IN ('REJECTED', 'TIMEOUT', 'RESET')) AS failed"
+        f" FROM flows WHERE {_PAIR_FLOWS} AND server_port IS NOT NULL"
+        " GROUP BY server_ip, server_port, proto ORDER BY flows DESC, bytes DESC LIMIT 30", args))
+    # Per-second traffic in each direction, from the stored packets.
+    series: dict[int, dict] = {}
+    for r in conn.execute(
+            "SELECT CAST(ts AS INTEGER) AS second, src = ? AS ab, COUNT(*) AS packets, SUM(length) AS bytes"
+            " FROM packets WHERE (src = ? AND dst = ?) OR (src = ? AND dst = ?)"
+            " GROUP BY 1, 2 ORDER BY 1 LIMIT ?", (a,) + args + (series_limit * 2,)):
+        row = series.setdefault(r["second"], {"second": r["second"], "packets_ab": 0, "packets_ba": 0,
+                                              "bytes_ab": 0, "bytes_ba": 0})
+        side = "ab" if r["ab"] else "ba"
+        row[f"packets_{side}"], row[f"bytes_{side}"] = r["packets"], r["bytes"] or 0
+    # Alerts naming both hosts, plus alerts raised by one of them with no single target
+    # (a scan across several hosts, a statistical anomaly) that may include the other.
+    alert_rows = [_alert_row(r) for r in _rows(conn.execute(
+        "SELECT * FROM alerts WHERE (src = ? AND dst = ?) OR (src = ? AND dst = ?)"
+        " OR (dst IS NULL AND src IN (?, ?)) ORDER BY first_ts, id", args + (a, b)))]
+    for r in alert_rows:
+        r["direct"] = r["dst"] is not None
+    flows_rows = _rows(conn.execute(
+        f"SELECT * FROM flows WHERE {_PAIR_FLOWS} ORDER BY first_ts, id LIMIT ?", args + (flow_limit,)))
+    return {"a": a, "b": b, **tot, "duration": (tot["last_ts"] - tot["first_ts"]) if tot["flows"] else 0,
+            "states": states, "protocols": protocols, "ports": ports,
+            "series": [series[k] for k in sorted(series)], "packets_stored": bool(series) or tot["flows"] == 0,
+            "alerts": alert_rows, "conversations": flows_rows}

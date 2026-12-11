@@ -158,6 +158,39 @@ class RunEndpoints(unittest.TestCase):
         self.assertEqual(len(detail["packets"]), 3)
         self.assertTrue(all(p["flow_id"] == detail["id"] for p in detail["packets"]))
 
+    def test_peers_and_pair(self):
+        rejected = self.get(f"{self.base}/flows?state=REJECTED&limit=1")["flows"][0]
+        attacker, target = rejected["client_ip"], rejected["server_ip"]
+        peers = self.get(f"{self.base}/peers?host={attacker}")["peers"]
+        self.assertIn(target, [p["peer"] for p in peers])
+        self.assertNotIn(attacker, [p["peer"] for p in peers])
+        self.assertEqual([p["bytes"] for p in peers], sorted((p["bytes"] for p in peers), reverse=True))
+
+        d = self.get(f"{self.base}/pair?a={attacker}&b={target}&flows=5000")
+        between = [f for f in self.get(f"{self.base}/flows?host={attacker}&limit=5000")["flows"]
+                   if {f["client_ip"], f["server_ip"]} == {attacker, target}]
+        self.assertEqual(d["flows"], len(between))
+        self.assertEqual(len(d["conversations"]), len(between))
+        # each direction adds up to the flow totals, whichever side started the connection
+        self.assertEqual(d["bytes_ab"] + d["bytes_ba"], sum(f["bytes_c2s"] + f["bytes_s2c"] for f in between))
+        self.assertEqual(d["bytes_ab"], sum(f["bytes_c2s"] if f["client_ip"] == attacker else f["bytes_s2c"] for f in between))
+        self.assertEqual(d["started_by_a"] + d["started_by_b"], len(between))
+        self.assertGreater(d["states"].get("REJECTED", 0), 100)          # the scan
+        self.assertTrue(d["packets_stored"])
+        self.assertEqual(sum(r["packets_ab"] + r["packets_ba"] for r in d["series"]), d["packets_ab"] + d["packets_ba"])
+        self.assertEqual([r["second"] for r in d["series"]], sorted(r["second"] for r in d["series"]))
+        self.assertTrue(any(x["rule"] == "connection_burst" for x in d["alerts"]))
+        self.assertTrue(all({x["src"], x["dst"]} <= {attacker, target, None} for x in d["alerts"]))
+
+        swapped = self.get(f"{self.base}/pair?a={target}&b={attacker}")
+        self.assertEqual((swapped["bytes_ab"], swapped["bytes_ba"]), (d["bytes_ba"], d["bytes_ab"]))
+        self.assertEqual((swapped["started_by_a"], swapped["started_by_b"]), (d["started_by_b"], d["started_by_a"]))
+
+        strangers = self.get(f"{self.base}/pair?a=192.0.2.1&b=192.0.2.2")
+        self.assertEqual((strangers["flows"], strangers["series"], strangers["conversations"]), (0, [], []))
+        for bad in ("pair?a=1.2.3.4", f"pair?a={attacker}&b={attacker}", "pair?a=a%20b&b=1.2.3.4", "peers"):
+            self.assertIn("error", self.get(f"{self.base}/{bad}", status=400))
+
     def test_alerts_detail_and_pcap(self):
         alerts = self.get(f"{self.base}/alerts")["alerts"]
         self.assertGreaterEqual(len(alerts), 2)

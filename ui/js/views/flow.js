@@ -37,6 +37,7 @@ export async function renderFlow(el, [runId, flowId]) {
       <div class="fact"><dt>Packets</dt><dd>${esc(num(f.pkts_c2s))} → · ← ${esc(num(f.pkts_s2c))}</dd></div>
       <div class="fact"><dt>Bytes</dt><dd>${esc(bytes(f.bytes_c2s))} → · ← ${esc(bytes(f.bytes_s2c))}</dd></div>
       <div class="fact"><dt>Handshake</dt><dd>${f.handshake_rtt !== null && f.handshake_rtt !== undefined ? esc(duration(f.handshake_rtt)) : "—"}</dd></div>
+      <div class="fact"><dt>Between</dt><dd><a class="mono" href="#/run/${esc(runId)}/pair/${encodeURIComponent(f.client_ip)}/${encodeURIComponent(f.server_ip)}">see all their traffic →</a></dd></div>
       <div class="fact"><dt>SYN · SYN-ACK · RST</dt><dd class="mono">${esc(f.syn_count ?? 0)} · ${esc(f.synack_count ?? 0)} · ${esc(f.rst_count ?? 0)}</dd></div>
     </dl>
 
@@ -71,5 +72,7 @@ export async function renderFlow(el, [runId, flowId]) {
           : `<div class="empty">No packets saved for this one.<small>Saving packets might be switched off in the config.</small></div>`}
       </div>
     </section>
-    <div style="margin-top:64px"><a class="pill" href="#/run/${esc(runId)}">← Back to ${esc(runTitle(run.name))}</a></div>`;
+    <div style="display:flex;justify-content:space-between;gap:12px;margin-top:64px;flex-wrap:wrap">
+      <a class="pill" href="#/run/${esc(runId)}">← Back to ${esc(runTitle(run.name))}</a>
+      <a class="pill" href="#/run/${esc(runId)}/pair/${encodeURIComponent(f.client_ip)}/${encodeURIComponent(f.server_ip)}">Everything between these two <span class="arrow">→</span></a></div>`;
 }
