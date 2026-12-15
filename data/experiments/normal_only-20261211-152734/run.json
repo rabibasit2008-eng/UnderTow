@@ -1,0 +1,58 @@
+{
+  "scenario": "normal_only",
+  "start": 1796984856.8616934,
+  "end": 1796985158.330515,
+  "duration": 301.469,
+  "capture": "capture.pcap",
+  "clients": [
+    {
+      "client": "client1",
+      "seed": 200,
+      "rounds": 124,
+      "dns_ok": 115,
+      "dns_nx": 9,
+      "dns_timeout": 0,
+      "pages": 99,
+      "resources": 198,
+      "logins": 14,
+      "bulk": 2,
+      "bytes": 66233391,
+      "errors": 0
+    },
+    {
+      "client": "client2",
+      "seed": 201,
+      "rounds": 126,
+      "dns_ok": 116,
+      "dns_nx": 10,
+      "dns_timeout": 0,
+      "pages": 104,
+      "resources": 213,
+      "logins": 7,
+      "bulk": 5,
+      "bytes": 156735637,
+      "errors": 0
+    },
+    {
+      "client": "client3",
+      "seed": 202,
+      "rounds": 121,
+      "dns_ok": 114,
+      "dns_nx": 7,
+      "dns_timeout": 0,
+      "pages": 109,
+      "resources": 221,
+      "logins": 4,
+      "bulk": 1,
+      "bytes": 36794151,
+      "errors": 0
+    }
+  ],
+  "attacks": [],
+  "server": "servers stopped http=952 dns=371 dns_nx=26 login_ok=25 login_failed=0 sink_packets=0",
+  "tcpdump": [
+    "25118 packets captured",
+    "54403 packets received by filter",
+    "29285 packets dropped by kernel"
+  ]
+}

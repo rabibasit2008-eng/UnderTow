@@ -66,7 +66,7 @@ export async function renderTuning(el, _params, ctx) {
   el.innerHTML = `
     <section class="hero">
       <div class="kicker">Tuning</div>
-      <h1 class="display">How touchy <em>${underline("should it be?", "hot")}</em></h1>
+      <h1 class="display">How strict <em>${underline("should it be?", "hot")}</em></h1>
       <p class="lede">Every alert comes down to a limit. Change them here, or run a sweep: we'll replay a capture with
         lots of different settings and show you which ones catch the attacks without too many false alarms.</p>
     </section>

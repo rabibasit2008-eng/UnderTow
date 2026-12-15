@@ -1,0 +1,2 @@
+{"id": "port_scan-1", "type": "slow_scan", "attacker": "10.10.0.66", "target": "10.10.0.2", "start": 1796988301.180396, "end": 1796988360.517867, "params": {"ports": "1-90", "rate": 1.5, "timeout": 1.0}, "result": {"open": [80], "closed": 89, "filtered": 0, "errors": 0, "probes": 90}}
+{"id": "brute_force-2", "type": "brute_force", "attacker": "10.10.0.66", "target": "10.10.0.2", "start": 1796988441.311394, "end": 1796988472.341782, "params": {"port": 2222, "count": 60, "gap": 0.5, "user": "alice"}, "result": {"failed": 60, "ok": 0, "errors": 0}}

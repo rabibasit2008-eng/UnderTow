@@ -1,0 +1,100 @@
+{
+  "scenario": "tricky",
+  "start": 1796988240.4434044,
+  "end": 1796988604.771871,
+  "duration": 364.328,
+  "capture": "capture.pcap",
+  "clients": [
+    {
+      "client": "client1",
+      "seed": 600,
+      "rounds": 95,
+      "dns_ok": 91,
+      "dns_nx": 4,
+      "dns_timeout": 0,
+      "pages": 74,
+      "resources": 154,
+      "logins": 6,
+      "bulk": 11,
+      "bytes": 664993509,
+      "errors": 0
+    },
+    {
+      "client": "client2",
+      "seed": 601,
+      "rounds": 86,
+      "dns_ok": 81,
+      "dns_nx": 5,
+      "dns_timeout": 0,
+      "pages": 57,
+      "resources": 108,
+      "logins": 9,
+      "bulk": 15,
+      "bytes": 903308637,
+      "errors": 0
+    },
+    {
+      "client": "client3",
+      "seed": 602,
+      "rounds": 85,
+      "dns_ok": 84,
+      "dns_nx": 1,
+      "dns_timeout": 0,
+      "pages": 68,
+      "resources": 139,
+      "logins": 3,
+      "bulk": 13,
+      "bytes": 784261715,
+      "errors": 0
+    }
+  ],
+  "attacks": [
+    {
+      "id": "port_scan-1",
+      "type": "slow_scan",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796988301.180396,
+      "end": 1796988360.517867,
+      "params": {
+        "ports": "1-90",
+        "rate": 1.5,
+        "timeout": 1.0
+      },
+      "result": {
+        "open": [
+          80
+        ],
+        "closed": 89,
+        "filtered": 0,
+        "errors": 0,
+        "probes": 90
+      }
+    },
+    {
+      "id": "brute_force-2",
+      "type": "brute_force",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796988441.311394,
+      "end": 1796988472.341782,
+      "params": {
+        "port": 2222,
+        "count": 60,
+        "gap": 0.5,
+        "user": "alice"
+      },
+      "result": {
+        "failed": 60,
+        "ok": 0,
+        "errors": 0
+      }
+    }
+  ],
+  "server": "servers stopped http=639 dns=266 dns_nx=10 login_ok=18 login_failed=60 sink_packets=0",
+  "tcpdump": [
+    "31314 packets captured",
+    "391253 packets received by filter",
+    "359891 packets dropped by kernel"
+  ]
+}

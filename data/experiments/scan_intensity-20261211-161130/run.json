@@ -1,0 +1,167 @@
+{
+  "scenario": "scan_intensity",
+  "start": 1796987493.3376064,
+  "end": 1796987915.2811322,
+  "duration": 421.944,
+  "capture": "capture.pcap",
+  "clients": [
+    {
+      "client": "client1",
+      "seed": 400,
+      "rounds": 141,
+      "dns_ok": 133,
+      "dns_nx": 8,
+      "dns_timeout": 0,
+      "pages": 114,
+      "resources": 233,
+      "logins": 18,
+      "bulk": 1,
+      "bytes": 47367632,
+      "errors": 0
+    },
+    {
+      "client": "client2",
+      "seed": 401,
+      "rounds": 127,
+      "dns_ok": 122,
+      "dns_nx": 5,
+      "dns_timeout": 0,
+      "pages": 110,
+      "resources": 236,
+      "logins": 8,
+      "bulk": 4,
+      "bytes": 167049372,
+      "errors": 0
+    },
+    {
+      "client": "client3",
+      "seed": 402,
+      "rounds": 141,
+      "dns_ok": 135,
+      "dns_nx": 6,
+      "dns_timeout": 0,
+      "pages": 119,
+      "resources": 242,
+      "logins": 13,
+      "bulk": 3,
+      "bytes": 127218004,
+      "errors": 0
+    }
+  ],
+  "attacks": [
+    {
+      "id": "port_scan-1",
+      "type": "port_scan",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796987523.691033,
+      "end": 1796987543.29908,
+      "params": {
+        "ports": "1-40",
+        "rate": 2.0,
+        "timeout": 1.0
+      },
+      "result": {
+        "open": [],
+        "closed": 40,
+        "filtered": 0,
+        "errors": 0,
+        "probes": 40
+      }
+    },
+    {
+      "id": "port_scan-2",
+      "type": "port_scan",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796987593.579802,
+      "end": 1796987603.482986,
+      "params": {
+        "ports": "1-100",
+        "rate": 10.0,
+        "timeout": 1.0
+      },
+      "result": {
+        "open": [
+          80
+        ],
+        "closed": 99,
+        "filtered": 0,
+        "errors": 0,
+        "probes": 100
+      }
+    },
+    {
+      "id": "port_scan-3",
+      "type": "port_scan",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796987663.593284,
+      "end": 1796987667.576804,
+      "params": {
+        "ports": "1-200",
+        "rate": 50.0,
+        "timeout": 1.0
+      },
+      "result": {
+        "open": [
+          80
+        ],
+        "closed": 199,
+        "filtered": 0,
+        "errors": 0,
+        "probes": 200
+      }
+    },
+    {
+      "id": "port_scan-4",
+      "type": "port_scan",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796987734.53178,
+      "end": 1796987737.031456,
+      "params": {
+        "ports": "1-500",
+        "rate": 200.0,
+        "timeout": 1.0
+      },
+      "result": {
+        "open": [
+          80
+        ],
+        "closed": 499,
+        "filtered": 0,
+        "errors": 0,
+        "probes": 500
+      }
+    },
+    {
+      "id": "port_scan-5",
+      "type": "port_scan",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796987803.713238,
+      "end": 1796987804.715788,
+      "params": {
+        "ports": "1-1000",
+        "rate": 1000.0,
+        "timeout": 1.0
+      },
+      "result": {
+        "open": [
+          80
+        ],
+        "closed": 999,
+        "filtered": 0,
+        "errors": 0,
+        "probes": 1000
+      }
+    }
+  ],
+  "server": "servers stopped http=1062 dns=409 dns_nx=19 login_ok=39 login_failed=0 sink_packets=0",
+  "tcpdump": [
+    "28329 packets captured",
+    "67238 packets received by filter",
+    "38473 packets dropped by kernel"
+  ]
+}

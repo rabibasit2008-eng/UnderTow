@@ -4,3 +4,8 @@ results/
 data/*.db
 data/*.db-*
 *.pyc
+
+# Lab captures are too large for GitHub (up to 161 MB); keep them local.
+# smoke-run1 stays as the small sample capture.
+data/experiments/*/capture.pcap
+!data/experiments/smoke-run1/capture.pcap

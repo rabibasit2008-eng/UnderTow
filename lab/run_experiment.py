@@ -220,6 +220,10 @@ def run(sc: dict, out_dir: str, dry_run: bool, live: bool, keep_lab: bool, start
     clients_cfg = dict(sc["clients"])
     n_clients = int(clients_cfg.pop("count", len(CLIENTS)))
     pcap = os.path.join(out_dir, "capture.pcap")
+    # tcpdump writes to Linux's own disk first: writing packet by packet into a Windows folder
+    # (/mnt/c, often OneDrive) is so slow that the kernel drops most packets under load.
+    # The finished file is copied into out_dir afterwards.
+    pcap_tmp = os.path.join("/var/tmp", f"cnet-{os.path.basename(out_dir)}.pcap")
     labels = os.path.join(out_dir, "labels.jsonl")
 
     print(f"== Scenario '{sc['name']}': {duration:g} s, {n_clients} clients, {len(sc['attacks'])} attacks")
@@ -248,7 +252,9 @@ def run(sc: dict, out_dir: str, dry_run: bool, live: bool, keep_lab: bool, start
 
         if capture:
             print("Starting capture:" if dry_run else f"Capturing on {BRIDGE} -> {pcap}", flush=True)
-            tcpdump = Proc("tcpdump", ["tcpdump", "-i", BRIDGE, "-n", "-s", "0", "-U", "-w", pcap], dry_run)
+            # -B: 64 MiB kernel buffer so floods and bulk downloads fit while tcpdump catches up
+            tcpdump = Proc("tcpdump", ["tcpdump", "-i", BRIDGE, "-n", "-s", "0", "-B", "65536", "-w", pcap_tmp],
+                           dry_run)
             if not dry_run and not tcpdump.wait_for("listening on", 10):
                 raise RuntimeError("tcpdump did not start:\n" + "\n".join(tcpdump.output()))
             if not dry_run:
@@ -293,6 +299,8 @@ def run(sc: dict, out_dir: str, dry_run: bool, live: bool, keep_lab: bool, start
     finally:
         if tcpdump is not None:
             tcpdump.stop(signal.SIGINT)
+            if not dry_run and os.path.exists(pcap_tmp):
+                shutil.move(pcap_tmp, pcap)
         if server is not None:
             server.stop(signal.SIGINT)
         for p in procs:
@@ -315,6 +323,10 @@ def run(sc: dict, out_dir: str, dry_run: bool, live: bool, keep_lab: bool, start
     print(f"\nDone. {n_labels} attack label(s) written. Results in {out_dir}")
     if summary["tcpdump"]:
         print("tcpdump: " + "; ".join(summary["tcpdump"]))
+        dropped = next((int(line.split()[0]) for line in summary["tcpdump"] if "dropped by kernel" in line), 0)
+        if dropped:
+            print(f"WARNING: tcpdump dropped {dropped} packets, so this capture is incomplete. "
+                  "Do not use it for results; run the scenario again.")
     if capture:
         print("Analyze on Windows (from the cnet-project folder):")
         print(f'  python -m analyzer analyze --pcap "{win_path(pcap)}" --labels "{win_path(labels)}"')

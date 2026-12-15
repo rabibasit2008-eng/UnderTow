@@ -1,0 +1,139 @@
+{
+  "scenario": "flood_intensity",
+  "start": 1796987931.9359426,
+  "end": 1796988233.6551197,
+  "duration": 301.719,
+  "capture": "capture.pcap",
+  "clients": [
+    {
+      "client": "client1",
+      "seed": 500,
+      "rounds": 113,
+      "dns_ok": 106,
+      "dns_nx": 7,
+      "dns_timeout": 0,
+      "pages": 98,
+      "resources": 193,
+      "logins": 6,
+      "bulk": 2,
+      "bytes": 85758603,
+      "errors": 0
+    },
+    {
+      "client": "client2",
+      "seed": 501,
+      "rounds": 89,
+      "dns_ok": 83,
+      "dns_nx": 6,
+      "dns_timeout": 0,
+      "pages": 76,
+      "resources": 151,
+      "logins": 6,
+      "bulk": 1,
+      "bytes": 44708881,
+      "errors": 0
+    },
+    {
+      "client": "client3",
+      "seed": 502,
+      "rounds": 90,
+      "dns_ok": 86,
+      "dns_nx": 4,
+      "dns_timeout": 0,
+      "pages": 74,
+      "resources": 156,
+      "logins": 11,
+      "bulk": 1,
+      "bytes": 45025223,
+      "errors": 0
+    }
+  ],
+  "attacks": [
+    {
+      "id": "flood-1",
+      "type": "flood",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796987968.016595,
+      "end": 1796987973.025725,
+      "params": {
+        "port": 9999,
+        "pps": 1000.0,
+        "seconds": 5.0,
+        "size": 512
+      },
+      "result": {
+        "sent": 5000,
+        "send_errors": 0,
+        "elapsed": 4.999,
+        "achieved_pps": 1000.2
+      }
+    },
+    {
+      "id": "flood-2",
+      "type": "flood",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796988024.16852,
+      "end": 1796988029.179075,
+      "params": {
+        "port": 9999,
+        "pps": 3000.0,
+        "seconds": 5.0,
+        "size": 512
+      },
+      "result": {
+        "sent": 15000,
+        "send_errors": 0,
+        "elapsed": 5.01,
+        "achieved_pps": 2993.8
+      }
+    },
+    {
+      "id": "flood-3",
+      "type": "flood",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796988084.448466,
+      "end": 1796988089.450125,
+      "params": {
+        "port": 9999,
+        "pps": 6000.0,
+        "seconds": 5.0,
+        "size": 512
+      },
+      "result": {
+        "sent": 30000,
+        "send_errors": 0,
+        "elapsed": 5.001,
+        "achieved_pps": 5998.3
+      }
+    },
+    {
+      "id": "flood-4",
+      "type": "flood",
+      "attacker": "10.10.0.66",
+      "target": "10.10.0.2",
+      "start": 1796988142.917273,
+      "end": 1796988147.92497,
+      "params": {
+        "port": 9999,
+        "pps": 12000.0,
+        "seconds": 5.0,
+        "size": 512
+      },
+      "result": {
+        "sent": 60000,
+        "send_errors": 0,
+        "elapsed": 5.007,
+        "achieved_pps": 11982.6
+      }
+    }
+  ],
+  "server": "servers stopped http=752 dns=292 dns_nx=17 login_ok=23 login_failed=0 sink_packets=106000",
+  "tcpdump": [
+    "19303 packets captured",
+    "145580 packets received by filter",
+    "126277 packets dropped by kernel"
+  ]
+}
